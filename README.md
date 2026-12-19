@@ -35,7 +35,7 @@ Although `typical_gbp` is a numeric value, it is treated as a discrete class lab
 1. Data loading and initial inspection (`info`, `describe`, missing values, duplicates, unique counts)
 2. Exploratory Data Analysis (cost distributions, regional averages, multiplier boxplots, scatter plots, correlation heatmap)
 3. Feature selection and Label Encoding for `region` and `unit`
-4. 80/20 train-test split (`random_state=42`)
+4. 80/20 train-test split 
 5. Random Forest Classifier training (`n_estimators=100`, `criterion='gini'`, `max_depth=None`, `min_samples_split=2`, `min_samples_leaf=1`)
 6. Model evaluation using classification accuracy and regression error metrics
 7. Feature importance analysis
@@ -59,18 +59,18 @@ Although `typical_gbp` is a numeric value, it is treated as a discrete class lab
 
 | Metric | Score | Interpretation |
 | --- | --- | --- |
-| **Accuracy (exact match)** | 0.175 (17.5%) | Low due to 156 sparse classes; near-misses count as errors |
+| **Accuracy (exact match)** | 0.1417 (14.2%) | Low due to 156 sparse classes; near-misses count as errors |
 | **MAE** | £837.75 | Average absolute prediction miss |
 | **MSE** | 9,177,615 | Amplifies large-ticket outliers |
 | **RMSE** | £3,029.46 | Reflects sensitivity to high-cost tail values |
-| **R² Score** | 0.886 | Strong variance capture driven mainly by cost bounds |
+| **R² Score** | 0.9356 | Strong variance capture driven mainly by cost bounds |
 
 ### Overfitting Check
 
 | Metric | Train | Test |
 | --- | --- | --- |
-| **Accuracy** | 0.9875 (98.8%) | 0.175 (17.5%) |
-| **R² Score** | 0.99998 | 0.886 |
+| **Accuracy** | 0.9917 (99.2%) | 0.1417 (14.2%) |
+| **R² Score** | 0.99998 | 0.9356 |
 
 ### Feature Importance
 
@@ -96,8 +96,8 @@ Although `typical_gbp` is a numeric value, it is treated as a discrete class lab
 ## Key Takeaways & Recommendations
 
 - **Right-skewed pricing:** Job costs span £15 to £78,000, with London highest and North / Scotland / Wales lowest.
-- **High-cardinality target limits exact accuracy:** With 156 distinct classes across 600 rows, exact-match accuracy is only 17.5%, even though predicted costs stay close to actual values (MAE ≈ £838, R² = 0.886).
-- **Severe overfitting:** Unconstrained trees (`max_depth=None`, `min_samples_leaf=1`) memorize the training data (98.8% train vs. 17.5% test accuracy).
+- **High-cardinality target limits exact accuracy:** With 156 distinct classes across 600 rows, exact-match accuracy is only 14.2% on the test set, even though predicted costs stay close to actual values (R² = 0.9356).
+- **Severe overfitting:** Unconstrained trees (`max_depth=None`, `min_samples_leaf=1`) memorize the training data (99.2% train vs. 14.2% test accuracy).
 - **Bounds dominate predictions:** `up_to_gbp` and `from_gbp` account for 66.6% of total feature importance, followed by `unit` (19.9%).
 - **Recommended improvement:** Use a **Random Forest Regressor** for continuous cost prediction, apply regularization (`max_depth`, `min_samples_leaf`) with cross-validation, or bin `typical_gbp` into cost tiers if classification is required.
 
